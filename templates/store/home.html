@@ -1,0 +1,140 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}AraLuxe - Luxury Perfumes{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-text">
+                <h1 class="hero-title">Indulge in Timeless <span class="highlight">Luxury</span></h1>
+                <p class="hero-subtitle">Discover our exquisite collection of premium perfumes, crafted for those who appreciate the finest scents.</p>
+                <div class="hero-stats">
+                    <div class="stat-box">
+                        <span class="stat-number">40+</span>
+                        <span class="stat-label">Brands</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">200+</span>
+                        <span class="stat-label">Products</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-number">5K+</span>
+                        <span class="stat-label">Customers</span>
+                    </div>
+                </div>
+                <a href="#products" class="btn btn-primary">Explore Collection →</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Search/Filter Bar -->
+<section class="search-bar-section">
+    <div class="container">
+        <div class="search-bar">
+            <div class="search-filter">
+                <span class="filter-icon">✦</span>
+                <div>
+                    <span class="filter-label">Category</span>
+                    <span class="filter-value">Select Category</span>
+                </div>
+            </div>
+            <div class="search-divider"></div>
+            {% for category in categories %}
+            <a href="{% url 'store:category_products' category.slug %}" class="search-filter search-filter-link">
+                <span class="filter-label">{{ category.name }}</span>
+            </a>
+            {% if not forloop.last %}<div class="search-divider"></div>{% endif %}
+            {% endfor %}
+            <a href="#products" class="search-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Best Selling Products -->
+<section class="section" id="best-sellers">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Best Selling Products</h2>
+            <div class="section-nav">
+                <span class="nav-arrow">←</span>
+                <span class="nav-arrow">→</span>
+            </div>
+        </div>
+        <div class="products-grid">
+            {% for product in best_sellers %}
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    <a href="{% url 'store:product_detail' product.slug %}" class="product-quick-view" title="View Details">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </a>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <p class="product-price">From ${{ product.get_min_price }}</p>
+                </div>
+                <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-outline btn-sm">View Details</a>
+            </div>
+            {% empty %}
+            <p class="empty-message">No best selling products available yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="section section-light" id="categories">
+    <div class="container">
+        <h2 class="section-title section-title-center">Discover Premium Categories</h2>
+        <div class="categories-grid">
+            {% for category in categories %}
+            <a href="{% url 'store:category_products' category.slug %}" class="category-card">
+                <span class="category-name">{{ category.name }}</span>
+                <span class="category-count">{{ category.products.count }} products</span>
+            </a>
+            {% empty %}
+            <p class="empty-message">No categories available yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- All Products -->
+<section class="section" id="products">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Our Collection</h2>
+        </div>
+        <div class="products-grid">
+            {% for product in all_products %}
+            <div class="product-card">
+                <div class="product-image-wrapper">
+                    {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image">
+                    {% endif %}
+                    <a href="{% url 'store:product_detail' product.slug %}" class="product-quick-view" title="View Details">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </a>
+                </div>
+                <div class="product-info">
+                    <h3 class="product-name">{{ product.name }}</h3>
+                    <span class="product-category-tag">{{ product.category.name }}</span>
+                    <p class="product-price">From ${{ product.get_min_price }}</p>
+                </div>
+                <a href="{% url 'store:product_detail' product.slug %}" class="btn btn-outline btn-sm">View Details</a>
+            </div>
+            {% empty %}
+            <p class="empty-message">No products available yet. Add products through the admin panel.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

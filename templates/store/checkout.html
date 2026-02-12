@@ -1,0 +1,113 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Checkout - AraLuxe{% endblock %}
+
+{% block content %}
+<section class="order-section">
+    <div class="container">
+        <div class="breadcrumb">
+            <a href="{% url 'store:home' %}">Home</a>
+            <span class="breadcrumb-sep">›</span>
+            <a href="{% url 'store:cart' %}">Cart</a>
+            <span class="breadcrumb-sep">›</span>
+            <span>Checkout</span>
+        </div>
+
+        {% if error %}
+        <div class="message message-error" style="margin-bottom:24px;">{{ error }}</div>
+        {% endif %}
+
+        <div class="order-grid">
+            <!-- Order Summary from Cart -->
+            <div class="order-product-summary">
+                <h3 style="font-family:var(--font-heading);font-size:1.3rem;margin-bottom:20px;">Order Items</h3>
+                <div id="checkoutItems">
+                    <!-- Rendered by JS -->
+                </div>
+                <div class="cart-summary-divider" style="margin:20px 0;"></div>
+                <div class="cart-summary-row cart-summary-total">
+                    <span>Total</span>
+                    <span id="checkoutTotal">$0.00</span>
+                </div>
+            </div>
+
+            <!-- Checkout Form -->
+            <div class="order-form-wrapper">
+                <h2 class="order-form-title">Complete Your Order</h2>
+                <p class="order-form-subtitle">Fill in your details below and we'll deliver your perfumes to your doorstep.</p>
+
+                <form method="post" action="{% url 'store:checkout_submit' %}" class="order-form" id="checkoutForm">
+                    {% csrf_token %}
+                    {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="form-error">
+                            {% for error in field.errors %}
+                            <span>{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <input type="hidden" name="cart_data" id="cartDataInput" value="[]">
+                    <button type="submit" class="btn btn-primary btn-lg btn-full">Confirm Order →</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cart = AraLuxeCart.getItems();
+
+    if (cart.length === 0) {
+        window.location.href = "{% url 'store:cart' %}";
+        return;
+    }
+
+    // Render checkout items
+    const itemsEl = document.getElementById('checkoutItems');
+    let total = 0;
+    let html = '';
+
+    cart.forEach(item => {
+        const itemTotal = parseFloat(item.price) * item.quantity;
+        total += itemTotal;
+        html += `
+        <div class="checkout-item">
+            <div class="checkout-item-img">
+                <img src="${item.image}" alt="${item.name}">
+            </div>
+            <div class="checkout-item-info">
+                <span class="checkout-item-name">${item.name}</span>
+                <span class="checkout-item-meta">${item.size} · Qty: ${item.quantity}</span>
+            </div>
+            <span class="checkout-item-price">$${itemTotal.toFixed(2)}</span>
+        </div>`;
+    });
+
+    itemsEl.innerHTML = html;
+    document.getElementById('checkoutTotal').textContent = '$' + total.toFixed(2);
+
+    // Inject cart data into hidden field
+    const cartData = cart.map(item => ({
+        product_id: item.product_id,
+        size: item.size,
+        quantity: item.quantity,
+        price: item.price,
+    }));
+    document.getElementById('cartDataInput').value = JSON.stringify(cartData);
+
+    // Clear cart on form submit
+    document.getElementById('checkoutForm').addEventListener('submit', function() {
+        // Cart will be cleared after successful order (on success page)
+    });
+});
+</script>
+{% endblock %}
